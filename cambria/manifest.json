@@ -1,0 +1,19 @@
+{
+  "name": "つぶカンブリア — だれも命令しない、進化の海",
+  "short_name": "つぶカンブリア",
+  "description": "粒が集まってできた生き物が、指示も目標もないまま、自分で進化していくドット絵の海。捕食、守り、俊足、光合成。何が生まれるかは、毎回ちがう。",
+  "lang": "ja",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#060a18",
+  "theme_color": "#060a18",
+  "categories": ["games", "education", "entertainment"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
