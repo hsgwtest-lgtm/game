@@ -43,7 +43,7 @@ b,strong{font-weight:700}
 /* ---- 上の表示 ---- */
 #top{position:absolute;left:calc(8px + var(--sl));right:calc(8px + var(--sr));top:calc(6px + var(--st));display:flex;gap:calc(5*var(--d));align-items:flex-start;pointer-events:none;transition:transform .25s steps(5),opacity .2s}
 #top>*{pointer-events:auto}
-#era{flex:none;min-height:44px;padding:calc(3*var(--d)) calc(7*var(--d)) calc(4*var(--d));line-height:calc(15*var(--d));max-width:calc(118*var(--d))}
+#era{flex:0 1 auto;overflow:hidden;min-height:44px;padding:calc(3*var(--d)) calc(7*var(--d)) calc(4*var(--d));line-height:calc(15*var(--d));max-width:calc(118*var(--d))}
 #era b{display:block;white-space:nowrap}
 #era .s{display:block;color:var(--brown);white-space:nowrap}
 #speed{margin-left:auto;display:flex;box-shadow:0 calc(-1*var(--d)) 0 0 var(--ink),0 var(--d) 0 0 var(--ink),calc(-1*var(--d)) 0 0 0 var(--ink),var(--d) 0 0 0 var(--ink);background:var(--navy2)}
@@ -66,6 +66,7 @@ b,strong{font-weight:700}
 #dock button{flex:1;display:grid;justify-items:center;align-content:center;gap:calc(3*var(--d));height:var(--dock);color:var(--mist)}
 #dock button.on{color:var(--paper);background:var(--navy3)}
 #dock .ic{--k:1.5}
+#dock .s{white-space:nowrap}
 body.pure #top,body.pure #mix,body.pure #dock,body.pure #news{opacity:0;pointer-events:none;transition:opacity .3s}
 body.pure #dock{transform:translateY(120%)}
 
@@ -215,6 +216,7 @@ h3:first-child{margin-top:0}
 #boot.off{opacity:0;pointer-events:none}
 
 /* 横長・大きな画面 */
+@media (max-width:384px){#speed button{width:30px}}
 @media (min-width:720px){
   .sheet,#card{left:auto;right:calc(8px + 30*var(--d));width:calc(250*var(--d));bottom:calc(var(--sb) + var(--dock) + 10*var(--d));max-height:72%}
   .sheet.full{top:24px;bottom:calc(var(--sb) + var(--dock) + 10*var(--d))}
