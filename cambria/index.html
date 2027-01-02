@@ -26,6 +26,17 @@
 <div id="ui"></div>
 <div id="boot"><p>海をみたしています</p><i></i></div>
 <noscript>このゲームを動かすには JavaScript が必要です。</noscript>
+<script>
+// ひらけなかったとき、読みこみ中のまま止まって見えないように、わけを書く
+function sorry() {
+  const b = document.getElementById('boot');
+  if (!b) return;
+  let gl = false;
+  try { gl = !!document.createElement('canvas').getContext('webgl2'); } catch (e) {}
+  b.innerHTML = '<p>海をひらけませんでした</p><p>' + (gl ? 'つながりを確かめて、<br>もう一度ひらいてください' : 'このブラウザでは、<br>3Dの表示が使えません') + '</p>';
+}
+addEventListener('error', (e) => { if (e.target === window || e.target.tagName === 'SCRIPT') sorry(); }, true);
+</script>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>
