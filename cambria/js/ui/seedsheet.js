@@ -9,6 +9,7 @@ import { typeColor, cellList } from './card.js';
 import { bar, dropTool } from './powersheet.js';
 import { toggleAuto } from './hud.js';
 import { sfx } from '../core/audio.js';
+import { partIcon } from '../guide/particon.js';
 
 const U = app.ui;
 const NAMES = ['コハク', 'ミナモ', 'ツムギ', 'ホシノコ', 'アワユキ', 'ナギ', 'ヒスイ', 'トモシビ', 'ユラギ', 'シズク', 'カゲロウ', 'ハジメ'];
@@ -282,7 +283,7 @@ function hexEditor(box, c, done) {
   let ty = 1;
   const RAD = 5;
   const pal = h('div.pick', { style: { 'margin-top': 'calc(5*var(--d))' } });
-  const showPal = () => pal.replaceChildren(...[1, 2, 3, 4, 5, 6, 7, 0].map((t) => h('button' + (ty === t ? '.on' : ''), { type: 'button', onclick: () => { ty = t; sfx('tap'); showPal(); } }, t ? h('i.dot', { style: { '--c': typeColor(t, c.hue) } }) : icon('x', '#f4e6bc'), h('span.s', null, t ? TYPE_JA[t] : '消す'))));
+  const showPal = () => pal.replaceChildren(...[1, 2, 3, 4, 5, 6, 7, 0].map((t) => h('button' + (ty === t ? '.on' : ''), { type: 'button', onclick: () => { ty = t; sfx('tap'); showPal(); } }, t ? partIcon(t, c.hue, 1.5) : icon('x', '#f4e6bc', '', 1.5), h('span.s', null, t ? TYPE_JA[t] : '消す'))));
   const sym = h('div.seg', { style: { 'margin-top': 'calc(5*var(--d))' } });
   const showSym = () => sym.replaceChildren(...[['左右対称', 0], ['花形（6つ）', 1], ['花形（3つ）', 2]].map(([n, v]) => h('button' + (c.draw.sym === v ? '.on' : ''), { type: 'button', onclick: () => { c.draw.sym = v; sfx('tap'); showSym(); draw(); done(); } }, n)));
   const H = 172;
@@ -350,7 +351,7 @@ function hexEditor(box, c, done) {
     draw();
     done();
   });
-  box.append(h('p.s.note', { style: { margin: 'calc(6*var(--d)) 0 calc(4*var(--d))' } }, 'ます目をタップして粒を置く。核や、ほかの粒とつながっている粒だけが体になる。'), cv, pal, sym);
+  box.append(h('p.s.note', { style: { margin: 'calc(6*var(--d)) 0 calc(4*var(--d))' } }, 'ます目をタップして粒を置く。核や、ほかの粒とつながっている粒だけが体になる。'), cv, pal, btn('.wide', '粒のはたらきを見る', () => U.openGuide(1, ty), 'help'), sym);
   showPal();
   showSym();
   requestAnimationFrame(draw);

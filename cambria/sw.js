@@ -1,5 +1,5 @@
 // sw.js — オフラインでも遊べるように、全ファイルを保存しておく（tools/build_sw.py で作る。直接なおさない）
-const CACHE = 'tsubu-cambria-27d206e747';
+const CACHE = 'tsubu-cambria-78cf17452c';
 const FILES = [
   "./",
   "./css/app.css",
@@ -23,6 +23,12 @@ const FILES = [
   "./js/gfx/seabed.js",
   "./js/gfx/shaders.js",
   "./js/gfx/specimen.js",
+  "./js/guide/howto.js",
+  "./js/guide/ink.js",
+  "./js/guide/kin.js",
+  "./js/guide/particon.js",
+  "./js/guide/parts.js",
+  "./js/guide/stage.js",
   "./js/main.js",
   "./js/sim/brain.js",
   "./js/sim/genome.js",
@@ -32,12 +38,14 @@ const FILES = [
   "./js/sim/save.js",
   "./js/sim/sea.js",
   "./js/sim/seeds.js",
+  "./js/sim/tank.js",
   "./js/sim/world.js",
   "./js/ui/brainview.js",
   "./js/ui/card.js",
   "./js/ui/director.js",
   "./js/ui/dom.js",
   "./js/ui/flow.js",
+  "./js/ui/guide.js",
   "./js/ui/hud.js",
   "./js/ui/icons.js",
   "./js/ui/input.js",

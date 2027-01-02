@@ -1,41 +1,13 @@
-// misc.js — あそびかた・メニュー・時をとばす・課題・はじめの案内
+// misc.js — メニュー・時をとばす・課題・はじめの案内
 import { app, savePref, saveSea, HZ } from '../app.js';
 import { h, icon, xbtn, btn, years } from './dom.js';
 import { setSound, snd, sfx } from '../core/audio.js';
-import { LIFE, ERA_JA } from '../sim/history.js';
-import { LIFE_ICON } from './hud.js';
-import { typeColor } from './card.js';
-import { TYPE_JA } from '../sim/genome.js';
+import { ERA_JA } from '../sim/history.js';
 
 const U = app.ui;
 
-const PARTS = ['ほかの粒をまとめる中心。こわれると死ぬ', 'ただよう粒を取りこみ、消化する。活力もためる', '水をおして泳ぐ。なければ海底にすわる', '遠くを見る。つく向きだけが見える', '相手の粒を食いちぎる。ヒレの力で深く刺さる', 'かたくて重い。かみつきをはね返す', '光で活力をつくる。じっとしているほどよく働く', 'ぶつかってきた相手に刺さる'];
-
-export function openHelp() {
-  const close = () => el.remove();
-  const el = h(
-    'div.modal',
-    null,
-    h(
-      'div.box',
-      null,
-      h('h3', null, 'これは何？'),
-      h('p', null, '粒が集まってできた生き物の海。はじめは、核1つと膜3つの同じ生き物だけ。脳はまっ白。'),
-      h('p', null, '「こう進化しなさい」という指示も、点数も、ゴールもない。子を残すとき、設計図の写しまちがいが少し起こる。うまく生きのびた形だけが残る。それだけで、捕食者も、殻で守るものも、速く逃げるものも、光で生きるものも、勝手に生まれてくる。'),
-      h('p', null, '海の粒の数はいつも同じ。食べるとは粒をうばうこと、死ぬとは粒に戻ること。'),
-      h('h3', null, '見かた'),
-      h('ul.refl', null, ...['1本指で動かす。2本指で寄る・回す・かたむける', '生き物をタップすると札が出て、追いかける', '「先祖」で、最初の祖先から今までの姿の変化を見る', '右上の数字で時間を速める。≫は最速、その右は時をとばす', '「手を出す」で環境を変える。「種を植える」で自分の種を放す'].map((t) => h('li', null, t))),
-      h('h3', null, '体の粒は8種類'),
-      h('div.refl.s', null, ...TYPE_JA.map((n, t) => h('div.row', { style: { 'align-items': 'flex-start' } }, h('i.dot', { style: { '--c': typeColor(t, 0.55), 'margin-top': 'calc(2*var(--d))' } }), h('b', { style: { width: 'calc(24*var(--d))', flex: 'none' } }, n), h('span', null, PARTS[t])))),
-      h('h3', null, 'くらし方の色'),
-      h('p.s.note', null, '見る側があとから分けたもの。生き物は自分の種類を知らない。'),
-      h('div.refl.s', { style: { 'margin-top': 'calc(3*var(--d))' } }, ...LIFE.map((l, i) => h('div.row', null, icon(LIFE_ICON[i], '#0a1226', '#0a1226'), h('span.chip', { style: { '--c': l.color } }, l.ja), h('span', null, l.long)))),
-      h('div.acts2', null, btn('.go', 'とじる', close))
-    )
-  );
-  U.over.append(el);
-  sfx('open');
-}
+// あそびかたは、動く実演つきの画面（guide.js）で見せる
+export const openHelp = () => U.openGuide(0, 0);
 
 export function openMenu() {
   U.closeCard?.(true);
@@ -203,6 +175,7 @@ export function tips() {
     ['ただよう粒が食べ物。', '粒がたまると体が育ち、子を残す。そのとき設計図が少しだけ変わる。'],
     ['時間を速めてみよう。', '右上の数字が速さ。しばらく進めると、ヒレや葉をもつものが現れはじめる。'],
     ['見ているだけでいい。', '右下のフィルムは「おまかせ観察」。見どころを探して、字幕をつけてくれる。'],
+    ['くわしくは「あそびかた」で。', '右下の「メニュー」の中。遊び方と、体の粒のはたらきを、動く実演で見られる。'],
   ];
   let i = 0;
   const a = h('b'), b = h('p'), n = btn('', 'つぎへ', () => (++i < S.length ? show() : end()));

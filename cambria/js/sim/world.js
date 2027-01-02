@@ -12,10 +12,10 @@ export const HZ = 20;
 export const MAX_CREATURES = 360;
 
 // 粒の種類ごとの性質       核    膜    ヒレ   目    牙    殻    葉    棘
-const MASS = Float32Array.from([1.0, 0.9, 0.8, 0.8, 1.2, 1.5, 0.7, 0.9]);
-const HP = Float32Array.from([3.0, 1.3, 1.0, 0.9, 1.5, 5.5, 0.9, 1.6]);
+export const MASS = Float32Array.from([1.0, 0.9, 0.8, 0.8, 1.2, 1.5, 0.7, 0.9]);
+export const HP = Float32Array.from([3.0, 1.3, 1.0, 0.9, 1.5, 5.5, 0.9, 1.6]);
 const ARMOR = Float32Array.from([0.1, 0, 0, 0, 0.05, 0.95, 0, 0.15]);
-const KEEP = Float32Array.from([0, 0.0075, 0.0085, 0.004, 0.014, 0.0025, 0.0055, 0.004]); // 生きているだけで減る活力
+export const KEEP = Float32Array.from([0, 0.0075, 0.0085, 0.004, 0.014, 0.0025, 0.0055, 0.004]); // 生きているだけで減る活力
 const STORE = Float32Array.from([1.0, 0.85, 0.35, 0.6, 0.45, 0.35, 0.45, 0.3]); // ためられる活力
 const ABSORB = [1, 1, 0, 1, 0, 0, 0, 0]; // ただよう粒を取りこめるか
 export const TUNE = {
@@ -187,10 +187,10 @@ export class Creature {
 }
 
 export class World {
-  constructor({ seed = 1, matter = 6000, rate = 1 } = {}) {
+  constructor({ seed = 1, matter = 6000, rate = 1, sea = null } = {}) {
     this.seed = seed;
     this.rng = new RNG(seed);
-    this.sea = new Sea(seed);
+    this.sea = sea || new Sea(seed);
     this.M = matter;
     this.rate = rate; // 変異の強さ（放射線）
     this.t = 0;
@@ -237,6 +237,7 @@ export class World {
     this.beds = []; // 植えた種の苗床
     this.hatchT = 300;
     this.calm = false; // true なら自然のゆらぎ（気候・病気）を止める
+    this.spring = true; // 生き物が減りすぎたとき、粒から原始の生き物が生まれるか（説明用の水そうでは false）
     this.bud = new Float64Array(8); // 活力の出入りの合計 [光合成, 粒, 狩り, 維持, 泳ぎ, 成長, つらさ]
   }
 
@@ -1010,7 +1011,7 @@ export class World {
 
     // 生き物が減りすぎたら、粒から原始の生き物が生まれる
     if (tick % HZ === 0) {
-      if (L.length < 14 && this.nf > 300) {
+      if (this.spring && L.length < 14 && this.nf > 300) {
         for (let k = 0; k < 10; k++) {
           const q = rng.int(this.nf);
           const c = this.spawn(ancestor(rng), this.fx[q], this.fz[q], { cells: 4, E: 1.6 });

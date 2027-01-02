@@ -12,7 +12,7 @@ const tap = async (t) => { const l = pg.locator(t).first(); await l.click({ time
 const ev = (f) => pg.evaluate(f);
 const flow = {
   async title() { await wait(2600); await shot('01-title'); },
-  async help() { await tap('#title .btn:has-text("あそびかた")'); await shot('02-help'); await tap('.modal .btn.go'); },
+  async help() { await tap('#title .btn:has-text("あそびかた")'); await wait(2500); await shot('02-help'); await tap('#guide .gn .btn.go'); await wait(2500); await shot('02-help2'); await tap('#guide .gt button:nth-child(2)'); await wait(2500); await shot('02-help3'); await tap('#guide .gx .x'); },
   async sea() { await tap('#title .btn:has-text("進んだ海")'); await wait(2500); await shot('03-sea'); await wait(5000); await shot('04-sea2'); },
   async card() {
     await ev(`(() => { const { app, U } = __cambria; const c = app.world.list.filter((c) => c.full && c.B.cnt[2] && c.B.n > 6).sort((a, b) => b.gen - a.gen)[0]; U.openCard(c); })()`);

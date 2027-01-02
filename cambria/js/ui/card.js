@@ -8,6 +8,7 @@ import { TYPE_COL } from '../gfx/palette.js';
 import { hueHex } from './dom.js';
 import { reflexes } from '../sim/seeds.js';
 import { sfx } from '../core/audio.js';
+import { partIcon } from '../guide/particon.js';
 import { toggleAuto } from './hud.js';
 
 const U = app.ui;
@@ -17,6 +18,10 @@ export const DEAD_JA = { starve: '飢えて粒に還った', age: '寿命をま�
 
 export function cellList(B, hue) {
   return h('div.cells', null, ...Array.from({ length: NTYPE }, (_, t) => (B.cnt[t] ? h('span.s', null, h('i', { style: { '--c': typeColor(t, hue) } }), `${TYPE_JA[t]}${B.cnt[t]}`) : null)));
+}
+// おすと、その粒のはたらきの説明が開く
+export function cellButtons(B, hue) {
+  return h('div.cellb', null, ...Array.from({ length: NTYPE }, (_, t) => (B.cnt[t] ? h('button.s', { type: 'button', 'aria-label': `${TYPE_JA[t]}${B.cnt[t]}個。はたらきの説明を見る`, onclick: () => (sfx('tap'), U.openGuide(1, t)) }, partIcon(t, hue), `${TYPE_JA[t]}${B.cnt[t]}`) : null)));
 }
 
 export function openCard(c) {
@@ -124,8 +129,9 @@ export function updateCard(force) {
     ];
     E.more.replaceChildren(
       h('div.hr'),
-      cellList(B, s[S.HUE]),
-      h('div.s.note', { style: { margin: 'calc(3*var(--d)) 0' } }, SYM_JA[c.g.sym]),
+      h('div.s.note', { style: { margin: '0 0 calc(4*var(--d))' } }, `体の粒（おすと、はたらきの説明が出る）`),
+      cellButtons(B, s[S.HUE]),
+      h('div.s.note', { style: { margin: 'calc(4*var(--d)) 0' } }, `体の形は${SYM_JA[c.g.sym]}`),
       h('dl.kv.s', null, ...kv.flatMap(([a, b]) => [h('dt', null, a), h('dd', null, b)])),
       h('div.s.note', { style: { margin: 'calc(6*var(--d)) 0 calc(2*var(--d))' } }, '身についたくせ（脳のつながりから読みとったもの）'),
       r.length ? h('ul.refl.s', null, ...r.map((q) => h('li', null, q))) : h('div.s', null, B.cnt[FIN] ? 'まだない。脳は白紙' : 'ヒレがないので、脳は使われていない'),
