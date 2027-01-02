@@ -17,6 +17,7 @@ import { plantAt } from './ui/seedsheet.js';
 import { openTitle } from './ui/title.js';
 import { openMenu, openSkip, tips, checkGoals } from './ui/misc.js';
 import { unlock, suspend, snd, sfx, setSound } from './core/audio.js';
+import { watchUpdate } from './core/update.js';
 import { hueRamp } from './gfx/palette.js';
 import { S } from './sim/genome.js';
 
@@ -372,7 +373,7 @@ async function boot() {
   const b = document.getElementById('boot');
   b.classList.add('off');
   setTimeout(() => b.remove(), 500);
-  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  watchUpdate(() => (app.scene || app.busy || app.modal || document.querySelector('.modal') ? '' : app.playing ? 'sea' : app.mode), U.toast);
 }
 window.__cambria = { app, R, U, lifeNow };
 boot().catch((e) => {

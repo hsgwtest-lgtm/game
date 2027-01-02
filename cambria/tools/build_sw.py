@@ -18,9 +18,16 @@ const FILES = {json.dumps(['./'] + files, ensure_ascii=False, indent=2)};
 self.addEventListener('install', (e) => {{
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, {{ cache: 'reload' }})))).then(() => self.skipWaiting()));
 }});
-// 同じ github.io のほかのアプリの保存は消さない
+// はじめのころの版は、自分では入れかわれない。こちらから読み直させる
+const FIRST = ['412b36f935', '27d206e747', '78cf17452c'].map((v) => 'tsubu-cambria-' + v);
 self.addEventListener('activate', (e) => {{
-  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('tsubu-cambria-') && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(async (ks) => {{
+    // 同じ github.io のほかのアプリの保存は消さない
+    const old = ks.filter((k) => k.startsWith('tsubu-cambria-') && k !== CACHE);
+    await Promise.all(old.map((k) => caches.delete(k)));
+    await self.clients.claim();
+    if (old.some((k) => FIRST.includes(k))) for (const c of await self.clients.matchAll({{ type: 'window' }})) c.navigate?.(c.url)?.catch(() => {{}});
+  }}));
 }});
 self.addEventListener('fetch', (e) => {{
   const u = new URL(e.request.url);
