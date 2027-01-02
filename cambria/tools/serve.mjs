@@ -5,7 +5,8 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const mime = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' };
-export async function serve() {
+// patch(パス, 中身) で、配る中身をその場で変えられる（「つぎの版」を公開したふりをする、など）
+export async function serve(patch = null) {
   const srv = http.createServer((q, r) => {
     const u = decodeURIComponent(q.url.split('?')[0]);
     let p = u.startsWith('/tmp/') ? u : path.join(ROOT, u);
@@ -13,7 +14,7 @@ export async function serve() {
     fs.readFile(p, (e, d) => {
       if (e) return r.writeHead(404), r.end();
       r.writeHead(200, { 'content-type': mime[path.extname(p)] || 'application/octet-stream', 'cache-control': 'no-store' });
-      r.end(d);
+      r.end(patch ? patch(u, d) : d);
     });
   });
   await new Promise((ok) => srv.listen(0, ok));

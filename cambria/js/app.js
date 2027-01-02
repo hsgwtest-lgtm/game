@@ -34,10 +34,7 @@ export async function saveSea() {
   if (!w || saving || !app.playing) return false;
   saving = true;
   try {
-    const o = packWorld(w);
-    const ok = await store.set(KEY, o);
-    if (ok) await store.set(KEY + ':meta', { t: w.t, pop: w.list.length, gen: w.maxGen, sp: w.hist.all.length, at: Date.now() });
-    return ok;
+    return await store.setAll({ [KEY]: packWorld(w), [KEY + ':meta']: { t: w.t, pop: w.list.length, gen: w.maxGen, sp: w.hist.all.length, at: Date.now() } });
   } catch (e) {
     console.error(e);
     return false;

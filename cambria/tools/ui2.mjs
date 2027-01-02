@@ -1,9 +1,10 @@
-// 1回目の起動・種を植えたあと・横長の画面・オフラインを確かめる（開発用）: node tools/ui2.mjs outdir [場面…]
+// 1回目の起動・種を植えたあと・横長の画面・オフライン・とじる瞬間の保存・新しい版への入れかえを確かめる（開発用）: node tools/ui2.mjs outdir [場面…]
 import fs from 'node:fs';
 import { serve, launch, phone } from './serve.mjs';
 const out = process.argv[2] || '/tmp/ui2', only = process.argv.slice(3);
 fs.mkdirSync(out, { recursive: true });
-const s = await serve(), b = await launch();
+let next = false; // true のあいだは「つぎの版」を公開したことにする（題名と版だけがちがう）
+const s = await serve((u, d) => (!next ? d : u.endsWith('/sw.js') ? String(d).replace(/(const CACHE = 'tsubu-cambria-)[^']*/, '$1next') : u.endsWith('index.html') || u.endsWith('/') ? String(d).replace(/<title>[^<]*/, '<title>つぎの版') : d)), b = await launch();
 const ready = (pg) => pg.waitForFunction("document.querySelector('#title .btn')", null, { timeout: 90000 });
 const logs = [];
 const flow = {
@@ -57,6 +58,43 @@ const flow = {
     await pg.locator('#title .btn:has-text("進んだ海")').click(); await pg.waitForTimeout(2000); await pg.screenshot({ path: `${out}/o2.png` });
     console.log('通信なしで開いた海', await pg.evaluate("__cambria.app.world.list.length"), '匹');
     await ctx.close();
+  },
+  // とじる瞬間まで進んだ海が、つぎに開いたときに残っているか
+  async keep() {
+    for (const how of ['読み直す', 'とじる']) {
+      const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
+      let pg = await ctx.newPage();
+      await pg.goto(s.url + 'index.html'); await ready(pg); await pg.locator('#title .btn:has-text("進んだ海")').click(); await pg.waitForTimeout(1200);
+      const t = await pg.evaluate("(() => { const { app } = __cambria, w = app.world; for (let i = 0; i < 1200; i++) { w.step(); w.events.length = 0; } app.paused = true; return w.t; })()");
+      if (how === '読み直す') await pg.reload();
+      else { const q = await ctx.newPage(); await pg.close(); pg = q; await pg.goto(s.url + 'index.html'); }
+      await ready(pg); await pg.locator('#title .btn.go').click(); await pg.waitForTimeout(300);
+      const t2 = await pg.evaluate('__cambria.app.world.t');
+      if (t2 < t - 0.2) throw new Error(`${how}: ${t.toFixed(1)} まで進めた海が ${t2.toFixed(1)} にもどった`);
+      await ctx.close();
+    }
+  },
+  // 新しい版が公開されたら、はじめの画面では読み直し、海や説明を見ている最中は読み直さないか
+  async update() {
+    const is = (pg, want) => pg.title().then((x) => { if ((x === 'つぎの版') !== want) throw new Error(`${want ? '新しい版にならない' : '読み直してしまった'}（${x}）`); });
+    for (const at of ['title', 'sea', 'guide']) {
+      next = false;
+      const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
+      let pg = await ctx.newPage();
+      const open = async () => { await pg.goto(s.url + 'index.html?sw'); await ready(pg); };
+      await open(); await pg.waitForTimeout(3000); // はじめての保存では読み直さない
+      await pg.evaluate('window.first = 1'); await pg.waitForTimeout(1500);
+      if (!(await pg.evaluate('window.first'))) throw new Error('はじめての保存で読み直した');
+      if (at === 'sea') { await pg.locator('#title .btn').first().click(); await pg.waitForTimeout(800); next = true; await pg.evaluate('navigator.serviceWorker.getRegistration().then((r) => { r.update(); })'); }
+      else { next = true; await open(); if (at === 'guide') await pg.evaluate('__cambria.U.openGuide(0, 0)'); }
+      if (at === 'title') { await pg.waitForSelector('#toast'); await pg.screenshot({ path: `${out}/u1.png` }); }
+      if (at === 'sea') { await pg.waitForSelector('#toast'); await pg.screenshot({ path: `${out}/u2.png` }); }
+      await pg.waitForTimeout(6000); await is(pg, at === 'title');
+      if (at === 'guide') { await pg.locator('#guide .x').click(); await pg.waitForTimeout(5000); await is(pg, true); }
+      if (at === 'sea') { const q = await ctx.newPage(); await pg.close(); pg = q; await open(); await is(pg, true); }
+      await ctx.close();
+    }
+    next = false;
   },
 };
 for (const k in flow) {
