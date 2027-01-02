@@ -1,5 +1,5 @@
 // sw.js — オフラインでも遊べるように、全ファイルを保存しておく（tools/build_sw.py で作る。直接なおさない）
-const CACHE = 'tsubu-cambria-f3919effec';
+const CACHE = 'tsubu-cambria-fdd81e6733';
 const FILES = [
   "./",
   "./css/app.css",

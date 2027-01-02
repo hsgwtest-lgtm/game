@@ -378,6 +378,5 @@ async function boot() {
 window.__cambria = { app, R, U, lifeNow };
 boot().catch((e) => {
   console.error(e);
-  const b = document.getElementById('boot');
-  if (b) b.innerHTML = '<p>この端末では海をひらけませんでした</p>';
+  window.sorry?.();
 });

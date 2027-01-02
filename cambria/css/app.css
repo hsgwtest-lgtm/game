@@ -250,7 +250,7 @@ h3:first-child{margin-top:0}
 #tip .row{margin-top:calc(6*var(--d));justify-content:flex-end}
 #toast{position:absolute;left:50%;transform:translateX(-50%);top:31%;z-index:5;background:var(--ink);color:var(--paper);padding:calc(5*var(--d)) calc(10*var(--d));white-space:nowrap;pointer-events:none;box-shadow:0 0 0 var(--d) var(--aqua)}
 
-#boot{position:fixed;inset:0;z-index:9;background:var(--abyss);display:grid;place-content:center;justify-items:center;gap:14px;color:#8fb4c0;transition:opacity .4s steps(5)}
+#boot{position:fixed;inset:0;z-index:9;background:var(--abyss);display:grid;place-content:center;justify-items:center;gap:14px;padding:0 20px;text-align:center;color:#8fb4c0;transition:opacity .4s steps(5)}
 #boot i{width:120px;height:8px;background:repeating-linear-gradient(90deg,#4fb0a8 0 8px,#122a4c 8px 16px);animation:bt .8s steps(4) infinite}
 @keyframes bt{to{background-position:16px 0}}
 #boot.off{opacity:0;pointer-events:none}
