@@ -59,13 +59,16 @@ export class Seabed {
       glslVersion: THREE.GLSL3,
       vertexShader: FLOOR_VS,
       fragmentShader: FLOOR_FS,
-      uniforms: { uLight: { value: this.lightTex }, uShadow: { value: shadowTex }, uTime: { value: 0 }, uSun: { value: 1 }, uR: { value: R }, uMode: { value: 0 }, uBed: { value: [0, 1, 2].map(() => new THREE.Vector4()) } },
+      uniforms: { uLight: { value: this.lightTex }, uShadow: { value: shadowTex }, uTime: { value: 0 }, uSun: { value: 1 }, uR: { value: R }, uRim: { value: R }, uMode: { value: 0 }, uBed: { value: [0, 1, 2].map(() => new THREE.Vector4()) } },
       side: THREE.DoubleSide,
     });
     this.sea = null;
   }
   setSea(sea) {
     this.sea = sea;
+    this.rim = sea.rim ?? R; // 説明用の水そうは、小さな円い海
+    this.gs = sea.rim ? GS / 2 : GS;
+    this.mat.uniforms.uRim.value = this.rim;
     for (const c of [...this.group.children]) {
       this.group.remove(c);
       c.geometry.dispose();
@@ -82,21 +85,21 @@ export class Seabed {
     return this.sea ? this.sea.height(x, z) * HS : -6;
   }
   cellY(i, j) {
-    const x = (i + 0.5) * GS, z = (j + 0.5) * GS;
-    if (x * x + z * z > (R + 1.6) ** 2) return null;
+    const x = (i + 0.5) * this.gs, z = (j + 0.5) * this.gs;
+    if (x * x + z * z > (this.rim + 1.6) ** 2) return null;
     return Math.round((this.sea.height(x, z) * HS) / STEP) * STEP;
   }
   buildFloor(sea) {
-    const b = new Builder(), N = Math.ceil((R + 3) / GS);
+    const b = new Builder(), gs = this.gs, N = Math.ceil((this.rim + 3) / gs), low = sea.base ?? BOTTOM;
     for (let j = -N; j < N; j++)
       for (let i = -N; i < N; i++) {
         const y = this.cellY(i, j);
         if (y === null) continue;
-        const x0 = i * GS, x1 = x0 + GS, z0 = j * GS, z1 = z0 + GS, r = hash(i, j);
+        const x0 = i * gs, x1 = x0 + gs, z0 = j * gs, z1 = z0 + gs, r = hash(i, j);
         b.quad([x0, y, z0], [x0, y, z1], [x1, y, z1], [x1, y, z0], [0, 1, 0], [0, r, 0, y]);
         const side = (di, dj, n, a, c) => {
           let q = this.cellY(i + di, j + dj);
-          if (q === null) q = BOTTOM;
+          if (q === null) q = low;
           if (q >= y) return;
           b.quad([a[0], q, a[1]], [c[0], q, c[1]], [c[0], y, c[1]], [a[0], y, a[1]], n, [1, r, 0, y]);
         };

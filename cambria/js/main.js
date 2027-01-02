@@ -11,6 +11,7 @@ import './ui/brainview.js';
 import './ui/lineage.js';
 import './ui/tree.js';
 import './ui/records.js';
+import './ui/guide.js';
 import { useTool, dragsTool, isHolding, dropTool } from './ui/powersheet.js';
 import { plantAt } from './ui/seedsheet.js';
 import { openTitle } from './ui/title.js';
@@ -124,7 +125,7 @@ bindInput(cv, {
     if (app.mode === 'sea' && app.tool && dragsTool()) toolDrag = useTool('down', ground(p));
   },
   drag(du, dv, p, rot) {
-    if (app.mode === 'lineage') return app.scene?.drag(du, dv);
+    if (app.scene) return app.scene.drag?.(du, dv);
     if (app.mode !== 'sea') return;
     if (toolDrag) return useTool('move', ground(p));
     const v = R.view;
@@ -138,13 +139,13 @@ bindInput(cv, {
     }
   },
   pinch(k, a, du, dv) {
-    if (app.mode === 'lineage') return app.scene?.pinch(k);
+    if (app.scene) return app.scene.pinch?.(k);
     if (app.mode !== 'sea') return;
     const v = R.view;
     if (app.auto && !app.pure) toggleAuto(false);
     v.ease = 14;
     v.td *= k;
-    v.tyaw -= a;
+    v.tyaw += a; // ひねった向きに、海も回る
     v.tpitch += dv * 2.2;
     if (!v.follow) v.pan(du, 0);
   },
@@ -176,6 +177,7 @@ bindInput(cv, {
     }
   },
   key(k) {
+    if (app.scene) return app.scene.key?.(k);
     if (app.mode !== 'sea') return;
     if (k === ' ') setSpeed(0);
     else if (k === '1') setSpeed(1);
@@ -243,8 +245,8 @@ function frame(now) {
   last = now;
   const w = app.world;
   if (app.skipping || !R.w) return;
-  if (app.mode === 'lineage') {
-    app.scene?.frame(dt, R);
+  if (app.scene) {
+    app.scene.frame(dt, R); // 先祖・あそびかたの画面。うしろの海は止まっている
     return;
   }
   let alpha = 1;

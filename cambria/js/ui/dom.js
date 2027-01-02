@@ -56,12 +56,37 @@ export const setDot = (v) => {
 export const dotPx = () => D;
 // キャンバスのドット文字
 export const FONT = '12px PM12,monospace', FONT10 = '10px PM10,PM12,monospace', FONTB = 'bold 12px PM12,monospace';
-export function text(g, s, x, y, col, font = FONT10, align = 'left') {
+// 文字のふちがにじまないように、いちど小さな絵にして、点のあり・なしをはっきりさせてから置く（同じ文字は使い回す）
+const stamps = new Map();
+const BASE = 15;
+function stamp(s, font, col) {
+  const k = font + col + '|' + s;
+  let c = stamps.get(k);
+  if (c) return c;
+  if (stamps.size > 700) stamps.clear();
+  const cv = document.createElement('canvas'), g = cv.getContext('2d', { willReadFrequently: true });
   g.font = font;
-  g.fillStyle = col;
-  g.textAlign = align;
+  const w = Math.round(g.measureText(s).width);
+  cv.width = w + 4;
+  cv.height = 20;
+  g.font = font; // 大きさを変えると、設定が消える
   g.textBaseline = 'alphabetic';
-  g.fillText(s, Math.round(x), Math.round(y));
+  g.fillText(s, 2, BASE);
+  const d = g.getImageData(0, 0, cv.width, 20), q = d.data;
+  for (let i = 3; i < q.length; i += 4) q[i] = q[i] > 115 ? 255 : 0;
+  g.putImageData(d, 0, 0);
+  g.globalCompositeOperation = 'source-in';
+  g.fillStyle = col;
+  g.fillRect(0, 0, cv.width, 20);
+  c = { cv, w };
+  stamps.set(k, c);
+  return c;
+}
+export function text(g, s, x, y, col, font = FONT10, align = 'left') {
+  s = String(s);
+  if (!s) return;
+  const c = stamp(s, font, col);
+  g.drawImage(c.cv, Math.round(x) - 2 - (align === 'center' ? Math.round(c.w / 2) : align === 'right' ? c.w : 0), Math.round(y) - BASE);
 }
 export function line(g, x0, y0, x1, y1, col, w = 1) {
   // にじまない線（ドットを1つずつ打つ）

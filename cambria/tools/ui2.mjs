@@ -13,7 +13,7 @@ const flow = {
     await pg.goto(s.url + 'index.html'); await ready(pg); await pg.waitForTimeout(2000);
     await pg.locator('#title .btn:has-text("最初の生き物")').click(); await pg.waitForTimeout(2200);
     await pg.screenshot({ path: `${out}/f1.png` });
-    for (let i = 0; i < 4; i++) { await pg.locator('#tip .btn').click(); await pg.waitForTimeout(500); if (i < 3) await pg.screenshot({ path: `${out}/f${i + 2}.png` }); }
+    for (let i = 0; await pg.locator('#tip .btn').count(); i++) { await pg.locator('#tip .btn').click(); await pg.waitForTimeout(500); if (i < 3) await pg.screenshot({ path: `${out}/f${i + 2}.png` }); }
     await pg.locator('#speed button:nth-child(4)').click(); await pg.waitForTimeout(6000); await pg.screenshot({ path: `${out}/f5.png` });
     await pg.evaluate("(() => { const w = __cambria.app.world; for (let i = 0; i < 20 * 60 * 6; i++) { w.step(); if (i % 40) w.events.length = 0; } })()");
     await pg.waitForTimeout(2500); await pg.screenshot({ path: `${out}/f6.png` });

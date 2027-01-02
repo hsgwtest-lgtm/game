@@ -84,14 +84,17 @@ export class Renderer {
     const pts = new THREE.Points(g, this.gmat);
     pts.frustumCulled = false;
     this.glowScene.add(pts);
-    // 目の範囲
-    this.sight = new THREE.Mesh(
-      new THREE.PlaneGeometry(2, 2),
-      new THREE.ShaderMaterial({ ...add, vertexShader: SIGHT_VS, fragmentShader: SIGHT_FS, side: THREE.DoubleSide, uniforms: { uC: { value: new THREE.Vector3() }, uRad: { value: 10 }, uTh: { value: 0 }, uBody: { value: 1 }, uEye: { value: new Float32Array(6) }, uVal: { value: Array.from({ length: 6 }, () => new THREE.Vector3()) } } })
-    );
-    this.sight.frustumCulled = false;
-    this.sight.visible = false;
-    this.glowScene.add(this.sight);
+    // 目の範囲（説明の画面では、2体を見くらべるので2つ）
+    this.sights = [0, 1].map(() => {
+      const m = new THREE.Mesh(
+        new THREE.PlaneGeometry(2, 2),
+        new THREE.ShaderMaterial({ ...add, vertexShader: SIGHT_VS, fragmentShader: SIGHT_FS, side: THREE.DoubleSide, uniforms: { uC: { value: new THREE.Vector3() }, uRad: { value: 10 }, uTh: { value: 0 }, uBody: { value: 1 }, uEye: { value: new Float32Array(6) }, uVal: { value: Array.from({ length: 6 }, () => new THREE.Vector3()) } } })
+      );
+      m.frustumCulled = false;
+      m.visible = false;
+      this.glowScene.add(m);
+      return m;
+    });
     // 光のすじ
     const sg = new THREE.InstancedBufferGeometry();
     sg.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-0.5, 0, 0, 0.5, 0, 0, 0.5, 1, 0, -0.5, 1, 0]), 3));
@@ -153,9 +156,49 @@ export class Renderer {
 
   setSea(sea) {
     this.bed.setSea(sea);
-    // 光のすじを、明るい所に立てる
+    this.setShafts(sea);
+  }
+  // 説明用の小さな水そうに切りかえる（もとの海の海底は、そのまま取っておく）
+  openTank(sea) {
+    if (!this.tank) this.tank = new Seabed(this.shadowRT.texture);
+    this.tank.setSea(sea);
+    if (this.bed !== this.tank) {
+      this.main = this.bed;
+      this.scene.remove(this.bed.group);
+      this.scene.add(this.tank.group);
+      this.bed = this.tank;
+    }
+    this.setShafts(sea);
+    this.fx.length = this.marks.length = 0;
+    for (const m of this.sights) m.visible = false;
+  }
+  closeTank() {
+    if (this.bed !== this.tank) return;
+    this.scene.remove(this.bed.group);
+    this.bed = this.main;
+    this.scene.add(this.bed.group);
+    if (this.bed.sea) this.setShafts(this.bed.sea);
+    this.fx.length = this.marks.length = 0;
+    this.dim = 1;
+    for (const m of this.sights) m.visible = false;
+  }
+  // 光のすじを、明るい所に立てる
+  setShafts(sea) {
     let n = 0;
     const P = this.shP.array, W = this.shW.array;
+    if (sea.shafts) {
+      for (const [x, z, wd] of sea.shafts) {
+        P[n * 3] = x;
+        P[n * 3 + 1] = sea.height(x, z) * 13;
+        P[n * 3 + 2] = z;
+        W[n * 2] = wd;
+        W[n * 2 + 1] = 0.5;
+        n++;
+      }
+      this.sgeo.instanceCount = n;
+      this.shP.needsUpdate = this.shW.needsUpdate = true;
+      return;
+    }
     let s = 77;
     const rnd = () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) >>> 8) / 16777216;
     for (let t = 0; t < 400 && n < 11; t++) {
@@ -253,9 +296,12 @@ export class Renderer {
         }
         const nx = B.nx[k], ny = B.ny[k];
         const rgb = ty === 1 || ty === 3 ? skinColor(base, c.g, B, k) : base;
-        C.push(X, Y, Z, nx * ca - ny * sa, nx * sa + ny * ca, K.thick[k], ty, rgb, ty === 1 || fl0 >= 1 || hurt > 0 ? fl0 : 0, s, f.ph + k * 0.3, f.fly, id);
+        let fl = ty === 1 || fl0 >= 1 || hurt > 0 ? fl0 : 0;
+        if (w.hi) fl = Math.min(0.95, fl % 1 + w.hi(c, k)) + Math.floor(fl); // 説明で注目させる粒
+        C.push(X, Y, Z, nx * ca - ny * sa, nx * sa + ny * ca, K.thick[k], ty, rgb, fl, s, f.ph + k * 0.3, f.fly, id);
       }
     }
+    w.extra?.(C, t); // 説明用の水そうに浮かべる、計算しない体
     C.end(v.dist > 300 ? 3 : v.dist > 170 ? 5 : v.dist > 95 ? 10 : v.dist > 48 ? 18 : MICRO);
   }
 
@@ -346,8 +392,8 @@ export class Renderer {
   }
 
   // 目の範囲を見せる
-  showSight(c, f) {
-    const m = this.sight, u = m.material.uniforms;
+  showSight(c, f, i = 0) {
+    const m = this.sights[i], u = m.material.uniforms;
     if (!c || !f) {
       m.visible = false;
       return;
@@ -398,7 +444,7 @@ export class Renderer {
     this.shmat.uniforms.uSun.value = w ? w.sea.sun : 1;
     this.bed.group.visible = !!w;
     this.shafts.visible = !!w;
-    if (!w) this.sight.visible = false;
+    if (!w) for (const m of this.sights) m.visible = false;
 
     r.setClearColor(0x000000, 0);
     if (w) {

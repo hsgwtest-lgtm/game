@@ -24,6 +24,7 @@ export class View {
     this.ease = 7;
     this.offY = 0; // 画面の中心を上にずらす量（下のパネルをよける）
     this.toff = 0;
+    this.offX = 0; // 左にずらす量（説明の画面だけで使う）
     this.shake = 0; // 画面のゆれ（隕石）
     this.right = new THREE.Vector3();
     this.w = 1;
@@ -77,7 +78,7 @@ export class View {
       sx = Math.round(Math.sin(this.st * 1.3) * this.shake * 5);
       sy = Math.round(Math.sin(this.st * 1.9 + 1) * this.shake * 6);
     }
-    if (sx || sy || Math.abs(this.offY) > 0.001) c.setViewOffset(this.w, this.h, sx, this.offY * this.h + sy, this.w, this.h);
+    if (sx || sy || Math.abs(this.offY) > 0.001 || this.offX) c.setViewOffset(this.w, this.h, this.offX * this.w + sx, this.offY * this.h + sy, this.w, this.h);
     else c.clearViewOffset();
     c.updateMatrixWorld();
     c.near = Math.max(1, this.dist - 190);

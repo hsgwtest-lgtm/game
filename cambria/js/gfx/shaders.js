@@ -189,7 +189,7 @@ in vec3 vN;
 in vec4 vT;
 in float vZ;
 uniform sampler2D uLight, uShadow;
-uniform float uTime, uSun, uR, uMode;
+uniform float uTime, uSun, uR, uRim, uMode;
 uniform vec4 uBed[3];
 layout(location = 0) out vec4 o0;
 layout(location = 1) out vec4 o1;
@@ -227,7 +227,7 @@ void main(){
     if (vT.z < 0.5) {
       float st = fract(vW.y * 0.42 + sin(vW.x * 0.2 + vW.z * 0.17) * 0.25);
       c *= st < 0.16 ? 0.72 : 1.0;
-      if (length(vW.xz) > uR + 0.2) c = mix(vec3(0.24, 0.18, 0.2), vec3(0.10, 0.09, 0.15), clamp(-vW.y / 19.0, 0.0, 1.0)) * (st < 0.16 ? 0.7 : 1.0);
+      if (length(vW.xz) > uRim + 0.2) c = mix(vec3(0.24, 0.18, 0.2), vec3(0.10, 0.09, 0.15), clamp(-vW.y / 19.0, 0.0, 1.0)) * (st < 0.16 ? 0.7 : 1.0);
     }
   } else {
     float n = h2(floor(vW.xz * 2.0));
